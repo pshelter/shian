@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>时安 · 每日记录</title>
+
+  <!-- iOS PWA / 主屏幕原生化配置 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="时安" />
+  <meta name="theme-color" content="#f2f6f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1514" media="(prefers-color-scheme: dark)" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #f2f6f5;
+      --bg-elevated: rgba(255, 255, 255, 0.86);
+      --bg-card: #ffffff;
+      --bg-subtle: #e7f0ee;
+      --text-primary: #112220;
+      --text-secondary: #536b67;
+      --text-muted: #849a96;
+      --border: rgba(15, 118, 110, 0.10);
+      --accent: #0f766e;
+      --accent-light: #14b8a6;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+      --success: #0d9488;
+      --success-bg: rgba(13, 148, 136, 0.12);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.10);
+      --shadow-sm: 0 2px 10px rgba(15, 45, 42, 0.04);
+      --shadow-md: 0 12px 32px rgba(15, 118, 110, 0.12);
+      --shadow-btn: 0 18px 42px rgba(15, 118, 110, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c1413;
+        --bg-elevated: rgba(20, 32, 30, 0.86);
+        --bg-card: #131f1e;
+        --bg-subtle: #1a2a28;
+        --text-primary: #edf6f4;
+        --text-secondary: #9ab3ae;
+        --text-muted: #67807b;
+        --border: rgba(94, 234, 212, 0.10);
+        --accent: #14b8a6;
+        --accent-light: #2dd4bf;
+        --accent-soft: rgba(20, 184, 166, 0.16);
+        --success: #2dd4bf;
+        --success-bg: rgba(45, 212, 191, 0.14);
+        --warn: #f59e0b;
+        --warn-bg: rgba(245, 158, 11, 0.16);
+        --danger: #f87171;
+        --danger-bg: rgba(248, 113, 113, 0.16);
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
+        --shadow-btn: 0 18px 46px rgba(20, 184, 166, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-top: max(var(--safe-top), 14px);
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .top-bar {
+      padding: 8px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      object-fit: cover;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    /* Main Content Views */
+    .view {
+      display: none;
+      flex: 1;
+      padding: 6px 20px 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    /* Today Hero */
+    .hero-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0 18px;
+      min-height: 360px;
+    }
+
+    .med-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .med-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-light);
+    }
+
+    .checkin-wrap {
+      position: relative;
+      width: 226px;
+      height: 226px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-light);
+      opacity: 0.22;
+      animation: pulseRing 2.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+
+    .checkin-wrap.done .pulse-ring {
+      animation: none;
+      opacity: 0.14;
+      inset: -8px;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.34; }
+      70% { transform: scale(1.08); opacity: 0; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
+
+    .checkin-btn {
+      position: relative;
+      width: 214px;
+      height: 214px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      background: linear-gradient(155deg, #25b8a3 0%, #0f766e 62%, #0a524d 100%);
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background 0.35s ease;
+      outline: none;
+    }
+
+    .checkin-btn:active {
+      transform: scale(0.94);
+    }
+
+    .checkin-btn.done {
+      background: linear-gradient(155deg, #10b981 0%, #0d9488 55%, #0f5f59 100%);
+      box-shadow: 0 14px 36px rgba(13, 148, 136, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .checkin-icon {
+      width: 34px;
+      height: 34px;
+      margin-bottom: 8px;
+      opacity: 0.95;
+    }
+
+    .checkin-time {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+
+    .checkin-label {
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      opacity: 0.95;
+    }
+
+    .checkin-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    .status-note {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+      min-height: 22px;
+      margin-bottom: 14px;
+    }
+
+    .status-note strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 38px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.danger {
+      color: var(--danger);
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Weekly Strip */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .week-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 2px;
+      border-radius: 12px;
+    }
+
+    .week-day.today {
+      background: var(--accent-soft);
+    }
+
+    .week-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .week-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      transition: all 0.2s ease;
+    }
+
+    .week-circle.taken {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .week-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-height: 13px;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays div {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 4px 0 8px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.15s ease;
+    }
+
+    .cal-cell.empty {
+      cursor: default;
+    }
+
+    .cal-cell.future {
+      color: var(--text-muted);
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .cal-cell.taken {
+      background: var(--success-bg);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cal-cell.today {
+      outline: 1.5px solid var(--accent);
+      outline-offset: -1.5px;
+    }
+
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 2px;
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      height: 150px;
+    }
+
+    .chart-empty {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .history-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-date {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-time {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .setting-row:first-child {
+      padding-top: 2px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .field-input {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      max-width: 150px;
+      text-align: right;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.14s ease;
+    }
+
+    .full-btn:active {
+      transform: scale(0.985);
+    }
+
+    .full-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 8px 18px calc(8px + var(--safe-bottom));
+      background: var(--bg-elevated);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+
+    .tab-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 0;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .tab-item.active {
+      color: var(--accent);
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 20px calc(22px + var(--safe-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      animation: slideUp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--text-muted);
+      opacity: 0.35;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .sheet-field {
+      margin-bottom: 14px;
+    }
+
+    .sheet-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .sheet-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .sheet-btn {
+      flex: 1;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sheet-btn.secondary {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .sheet-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .sheet-btn.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      flex: 0.65;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(max(var(--safe-top), 16px) + 8px);
+      left: 50%;
+      transform: translate(-50%, -20px);
+      background: var(--text-primary);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <img class="brand-icon" src="./icons/icon-192.png" alt="时安图标" />
+        <div>
+          <div class="brand-title" id="appTitle">时安</div>
+          <div class="brand-date" id="todayDateText">--</div>
+        </div>
+      </div>
+      <div class="streak-pill" id="streakBadge">连续 0 天</div>
+    </header>
+
+    <!-- View 1: Today -->
+    <main class="view active" id="view-today">
+      <div class="alert-banner" id="stockBanner">
+        <span id="stockBannerText">余药不足，记得提前配药</span>
+        <button class="pill-btn" style="padding:4px 10px;font-size:12px;" onclick="switchTab('settings')">去更新</button>
+      </div>
+
+      <section class="hero-section">
+        <div class="med-chip" id="medChip">
+          <span class="med-dot"></span>
+          <span id="medChipText">每日抗病毒药 · 目标 21:00</span>
+        </div>
+
+        <div class="checkin-wrap" id="checkinWrap">
+          <div class="pulse-ring"></div>
+          <button class="checkin-btn" id="checkinBtn" onclick="handleMainButton()">
+            <svg class="checkin-icon" id="checkinIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <div class="checkin-time" id="checkinTime">--:--</div>
+            <div class="checkin-label" id="checkinLabel">点击记录服药</div>
+            <div class="checkin-sub" id="checkinSub">点一下自动记录当前时间</div>
+          </button>
+        </div>
+
+        <div class="status-note" id="statusNote">每天固定时间服药，安心守住好状态</div>
+        <div class="quick-actions" id="quickActions"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">本周记录</div>
+          <div class="card-sub" id="weekSummary">0 / 7 天</div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+    </main>
+
+    <!-- View 2: History -->
+    <main class="view" id="view-history">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-label">累计天数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiRate">0%</div>
+          <div class="kpi-label">本月打卡率</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="kpiAvg">--:--</div>
+          <div class="kpi-label">平均时间</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title" id="calMonthTitle">2026年12月</div>
+          <div class="cal-nav">
+            <button class="icon-btn" onclick="shiftMonth(-1)" aria-label="上个月">‹</button>
+            <button class="icon-btn" onclick="shiftMonth(1)" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+        </div>
+        <div class="cal-days" id="calDays"></div>
+        <div class="card-sub" style="margin-top:10px;text-align:center;">点击任意日期可查看、修改或补录时间</div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">近 14 天服药时间趋势</div>
+          <div class="card-sub" id="chartTargetLabel">虚线为目标时间</div>
+        </div>
+        <div id="chartContainer"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">最近记录</div>
+          <div class="card-sub" id="historyCount">共 0 条</div>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <!-- View 3: Settings -->
+    <main class="view" id="view-settings">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">基本设置</div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">每日目标时间</div>
+            <div class="setting-desc">用于判断准时与偏差提醒</div>
+          </div>
+          <input type="time" class="field-input" id="setTargetTime" onchange="updateSettings()" />
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">药品名称（选填）</div>
+            <div class="setting-desc">可留空或自定义名称</div>
+          </div>
+          <input type="text" class="field-input" id="setMedName" placeholder="每日抗病毒药" onchange="updateSettings()" />
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">隐私界面模式</div>
+            <div class="setting-desc">隐藏“服药/药品”字样，显示为“打卡”</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setPrivacyMode" onchange="updateSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">余药提醒</div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">开启余药计数</div>
+            <div class="setting-desc">每次打卡自动减 1 片，不足 7 片提醒</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setTrackStock" onchange="updateSettings()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row" id="stockCountRow">
+          <div>
+            <div class="setting-label">当前剩余片数</div>
+            <div class="setting-desc">配新药后可在此补充数量</div>
+          </div>
+          <input type="number" min="0" max="999" class="field-input" id="setStockCount" style="width:90px;" onchange="updateSettings()" />
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">iPhone 提醒与数据备份</div>
+        </div>
+        <div class="action-stack">
+          <button class="full-btn primary" onclick="exportICS()">
+            <span>导入苹果日历每日准点提醒 (.ics)</span>
+            <span>＋</span>
+          </button>
+          <button class="full-btn" onclick="exportCSV()">
+            <span>导出表格记录 (CSV · 复诊查看方便)</span>
+            <span>↓</span>
+          </button>
+          <button class="full-btn" onclick="exportJSON()">
+            <span>导出完整备份 (JSON)</span>
+            <span>↓</span>
+          </button>
+          <button class="full-btn" onclick="document.getElementById('importFile').click()">
+            <span>从备份文件恢复数据</span>
+            <span>↑</span>
+          </button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJSON(event)" />
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-item active" id="tab-today" onclick="switchTab('today')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polyline points="9 12.5 11.2 14.7 15.5 9.8"></polyline>
+        </svg>
+        <span>今日</span>
+      </button>
+      <button class="tab-item" id="tab-history" onclick="switchTab('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>记录</span>
+      </button>
+      <button class="tab-item" id="tab-settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Edit / Backfill Sheet -->
+  <div class="modal-backdrop" id="editModal" onclick="if(event.target===this) closeEditModal()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title" id="sheetTitle">修改记录</div>
+      <div class="sheet-field">
+        <label for="editTimeInput">服药时间</label>
+        <input type="time" id="editTimeInput" class="sheet-input" />
+      </div>
+      <div class="sheet-field">
+        <label for="editNoteInput">备注（选填，例如：饭后、外出）</label>
+        <input type="text" id="editNoteInput" class="sheet-input" placeholder="添加一句简短备注..." />
+      </div>
+      <div class="sheet-actions">
+        <button class="sheet-btn danger" id="sheetDeleteBtn" onclick="deleteEditingRecord()">删除</button>
+        <button class="sheet-btn secondary" onclick="closeEditModal()">取消</button>
+        <button class="sheet-btn primary" onclick="saveEditingRecord()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'shian_app_data_v1';
+    const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    let state = {
+      settings: {
+        targetTime: '21:00',
+        medName: '每日抗病毒药',
+        privacyMode: false,
+        trackStock: false,
+        stockCount: 28
+      },
+      records: {} // { 'YYYY-MM-DD': { time: '21:03', seconds: '14', note: '', updatedAt: ISO } }
+    };
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0-indexed
+    let editingDateKey = null;
+
+    // --- Persistence (LocalStorage + Native macOS Swift Bridge) ---
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.settings = Object.assign({}, state.settings, parsed.settings || {});
+          state.records = parsed.records || {};
+        }
+      } catch (e) {
+        console.warn('loadState error', e);
+      }
+    }
+
+    function saveState() {
+      const payload = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, payload);
+      } catch (e) {}
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shianBridge) {
+        window.webkit.messageHandlers.shianBridge.postMessage({
+          action: 'saveData',
+          payload: payload
+        });
+      }
+    }
+
+    // Called by native macOS app on startup to inject ~/Library/Application Support/ShiAn/data.json
+    window.__shianLoadNativeData = function(jsonString) {
+      try {
+        if (!jsonString) return;
+        const parsed = JSON.parse(jsonString);
+        if (parsed && typeof parsed === 'object') {
+          state.settings = Object.assign({}, state.settings, parsed.settings || {});
+          state.records = Object.assign({}, state.records, parsed.records || {});
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+      } catch (e) {
+        console.warn('native load error', e);
+      }
+    };
+
+    // --- Date Helpers ---
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function dateKeyFromDate(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function todayKey() {
+      return dateKeyFromDate(new Date());
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToHHMM(mins) {
+      const normalized = ((Math.round(mins) % 1440) + 1440) % 1440;
+      return `${pad2(Math.floor(normalized / 60))}:${pad2(normalized % 60)}`;
+    }
+
+    function formatDiff(actualHHMM, targetHHMM) {
+      const diff = timeToMinutes(actualHHMM) - timeToMinutes(targetHHMM);
+      if (Math.abs(diff) <= 15) return '准时完成';
+      if (diff < 0) return `比目标早 ${Math.abs(diff)} 分钟`;
+      return `比目标晚 ${diff} 分钟`;
+    }
+
+    function computeStreak() {
+      let streak = 0;
+      const cur = new Date();
+      const tKey = dateKeyFromDate(cur);
+      if (!state.records[tKey]) {
+        cur.setDate(cur.getDate() - 1);
+      }
+      while (true) {
+        const k = dateKeyFromDate(cur);
+        if (state.records[k]) {
+          streak++;
+          cur.setDate(cur.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // --- Toast ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // --- Core Actions ---
+    function handleMainButton() {
+      const key = todayKey();
+      const existing = state.records[key];
+      if (existing) {
+        openEditModal(key);
+        return;
+      }
+      const now = new Date();
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const secStr = pad2(now.getSeconds());
+      state.records[key] = {
+        time: timeStr,
+        seconds: secStr,
+        note: '',
+        updatedAt: now.toISOString()
+      };
+      if (state.settings.trackStock && state.settings.stockCount > 0) {
+        state.settings.stockCount = Math.max(0, Number(state.settings.stockCount) - 1);
+      }
+      saveState();
+      renderAll();
+      if (navigator.vibrate) navigator.vibrate(18);
+      const word = state.settings.privacyMode ? '已打卡' : '已记录服药';
+      showToast(`${word} · ${timeStr}`);
+    }
+
+    function undoToday() {
+      const key = todayKey();
+      if (!state.records[key]) return;
+      if (!confirm('确定撤销今天的记录吗？')) return;
+      delete state.records[key];
+      if (state.settings.trackStock) {
+        state.settings.stockCount = Number(state.settings.stockCount || 0) + 1;
+      }
+      saveState();
+      renderAll();
+      showToast('已撤销今日记录');
+    }
+
+    function openEditModal(dateKey) {
+      editingDateKey = dateKey;
+      const rec = state.records[dateKey];
+      const d = parseDateKey(dateKey);
+      const actionText = state.settings.privacyMode ? '打卡记录' : '服药记录';
+      document.getElementById('sheetTitle').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${WEEKDAYS[d.getDay()]} · ${rec ? '修改' : '补录'}${actionText}`;
+      const now = new Date();
+      document.getElementById('editTimeInput').value = rec ? rec.time : `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      document.getElementById('editNoteInput').value = rec ? (rec.note || '') : '';
+      document.getElementById('sheetDeleteBtn').style.display = rec ? 'block' : 'none';
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('open');
+      editingDateKey = null;
+    }
+
+    function saveEditingRecord() {
+      if (!editingDateKey) return;
+      const timeVal = document.getElementById('editTimeInput').value;
+      const noteVal = document.getElementById('editNoteInput').value.trim();
+      if (!timeVal) {
+        showToast('请选择时间');
+        return;
+      }
+      const isNew = !state.records[editingDateKey];
+      state.records[editingDateKey] = {
+        time: timeVal,
+        seconds: '00',
+        note: noteVal,
+        updatedAt: new Date().toISOString()
+      };
+      if (isNew && state.settings.trackStock && state.settings.stockCount > 0) {
+        state.settings.stockCount = Math.max(0, Number(state.settings.stockCount) - 1);
+      }
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast(isNew ? `已补录 · ${timeVal}` : `已更新为 ${timeVal}`);
+    }
+
+    function deleteEditingRecord() {
+      if (!editingDateKey || !state.records[editingDateKey]) return;
+      if (!confirm('确定删除这条记录吗？')) return;
+      delete state.records[editingDateKey];
+      if (state.settings.trackStock) {
+        state.settings.stockCount = Number(state.settings.stockCount || 0) + 1;
+      }
+      saveState();
+      closeEditModal();
+      renderAll();
+      showToast('已删除记录');
+    }
+
+    // --- Settings ---
+    function updateSettings() {
+      state.settings.targetTime = document.getElementById('setTargetTime').value || '21:00';
+      state.settings.medName = document.getElementById('setMedName').value.trim();
+      state.settings.privacyMode = document.getElementById('setPrivacyMode').checked;
+      state.settings.trackStock = document.getElementById('setTrackStock').checked;
+      const sc = parseInt(document.getElementById('setStockCount').value, 10);
+      state.settings.stockCount = isNaN(sc) ? 0 : Math.max(0, sc);
+      saveState();
+      renderAll();
+      showToast('设置已保存');
+    }
+
+    // --- Rendering ---
+    function renderAll() {
+      renderHeader();
+      renderToday();
+      renderHistory();
+      renderSettings();
+    }
+
+    function renderHeader() {
+      const now = new Date();
+      document.getElementById('appTitle').textContent = '时安';
+      document.getElementById('todayDateText').textContent = `${now.getMonth() + 1}月${now.getDate()}日 · ${WEEKDAYS[now.getDay()]}`;
+      const streak = computeStreak();
+      document.getElementById('streakBadge').textContent = `连续 ${streak} 天`;
+    }
+
+    function renderToday() {
+      const priv = state.settings.privacyMode;
+      const target = state.settings.targetTime || '21:00';
+      const medLabel = priv ? '每日准点打卡' : (state.settings.medName || '每日抗病毒药');
+      document.getElementById('medChipText').textContent = `${medLabel} · 目标 ${target}`;
+
+      // Stock alert
+      const banner = document.getElementById('stockBanner');
+      if (state.settings.trackStock && state.settings.stockCount <= 7 && !priv) {
+        document.getElementById('stockBannerText').textContent = `余药提醒：当前剩余 ${state.settings.stockCount} 片，记得提前配药`;
+        banner.classList.add('visible');
+      } else {
+        banner.classList.remove('visible');
+      }
+
+      const key = todayKey();
+      const rec = state.records[key];
+      const wrap = document.getElementById('checkinWrap');
+      const btn = document.getElementById('checkinBtn');
+      const icon = document.getElementById('checkinIcon');
+      const timeEl = document.getElementById('checkinTime');
+      const labelEl = document.getElementById('checkinLabel');
+      const subEl = document.getElementById('checkinSub');
+      const noteEl = document.getElementById('statusNote');
+      const actionsEl = document.getElementById('quickActions');
+
+      if (rec) {
+        wrap.classList.add('done');
+        btn.classList.add('done');
+        icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        timeEl.textContent = rec.time;
+        labelEl.textContent = priv ? '今日已打卡' : '今日已服药';
+        subEl.textContent = '点击可修改时间或备注';
+        const diffText = formatDiff(rec.time, target);
+        noteEl.innerHTML = `<strong>${diffText}</strong>${rec.note ? ' · ' + escapeHtml(rec.note) : ''}`;
+        actionsEl.innerHTML = `
+          <button class="pill-btn" onclick="openEditModal('${key}')">修改时间 / 备注</button>
+          <button class="pill-btn danger" onclick="undoToday()">撤销今日</button>
+        `;
+      } else {
+        wrap.classList.remove('done');
+        btn.classList.remove('done');
+        icon.innerHTML = '<circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline>';
+        updateLiveClock();
+        labelEl.textContent = priv ? '点击完成今日打卡' : '点击记录已吃药';
+        subEl.textContent = '点一下自动记录当前几点';
+        noteEl.textContent = priv ? '保持每天同一时间节奏' : '吃完药点一下，自动记录准确时间';
+        actionsEl.innerHTML = `
+          <button class="pill-btn" onclick="openEditModal('${key}')">手动补记今日时间</button>
+        `;
+      }
+
+      // Render Weekly Strip (Mon -> Sun)
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7; // Mon=0 ... Sun=6
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      const weekNames = ['一', '二', '三', '四', '五', '六', '日'];
+      let weekDone = 0;
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const k = dateKeyFromDate(d);
+        const r = state.records[k];
+        if (r) weekDone++;
+        const isToday = k === key;
+        const isFuture = d > new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        html += `
+          <div class="week-day ${isToday ? 'today' : ''}" onclick="${isFuture ? '' : `openEditModal('${k}')`}">
+            <div class="week-label">${weekNames[i]}</div>
+            <div class="week-circle ${r ? 'taken' : ''}">${r ? '✓' : d.getDate()}</div>
+            <div class="week-time">${r ? r.time : ''}</div>
+          </div>
+        `;
+      }
+      document.getElementById('weekGrid').innerHTML = html;
+      document.getElementById('weekSummary').textContent = `${weekDone} / 7 天`;
+    }
+
+    function updateLiveClock() {
+      if (state.records[todayKey()]) return;
+      const now = new Date();
+      document.getElementById('checkinTime').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    }
+
+    function renderHistory() {
+      const keys = Object.keys(state.records).sort();
+      document.getElementById('kpiTotal').textContent = keys.length;
+
+      // Month compliance rate (up to today in current calendar month)
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth();
+      const daysElapsed = now.getDate();
+      let monthTaken = 0;
+      for (let d = 1; d <= daysElapsed; d++) {
+        const k = `${curY}-${pad2(curM + 1)}-${pad2(d)}`;
+        if (state.records[k]) monthTaken++;
+      }
+      const rate = daysElapsed ? Math.round((monthTaken / daysElapsed) * 100) : 0;
+      document.getElementById('kpiRate').textContent = `${rate}%`;
+
+      // Average time
+      if (keys.length > 0) {
+        const avgMins = keys.reduce((acc, k) => acc + timeToMinutes(state.records[k].time), 0) / keys.length;
+        document.getElementById('kpiAvg').textContent = minutesToHHMM(avgMins);
+      } else {
+        document.getElementById('kpiAvg').textContent = '--:--';
+      }
+
+      // Calendar
+      document.getElementById('calMonthTitle').textContent = `${calYear}年${calMonth + 1}月`;
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const tKey = todayKey();
+
+      let calHtml = '';
+      for (let i = 0; i < startOffset; i++) {
+        calHtml += '<div class="cal-cell empty"></div>';
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(calYear, calMonth, d);
+        const k = `${calYear}-${pad2(calMonth + 1)}-${pad2(d)}`;
+        const taken = !!state.records[k];
+        const isFuture = cellDate > todayDate;
+        const isToday = k === tKey;
+        const cls = ['cal-cell', taken ? 'taken' : '', isToday ? 'today' : '', isFuture ? 'future' : ''].join(' ');
+        calHtml += `
+          <div class="${cls}" ${isFuture ? '' : `onclick="openEditModal('${k}')"`}>
+            <span>${d}</span>
+            ${taken ? '<span class="cal-dot"></span>' : ''}
+          </div>
+        `;
+      }
+      document.getElementById('calDays').innerHTML = calHtml;
+
+      // Chart (Last 14 days)
+      renderTrendChart();
+
+      // Recent list
+      const descKeys = keys.slice().reverse().slice(0, 30);
+      document.getElementById('historyCount').textContent = `共 ${keys.length} 条`;
+      if (descKeys.length === 0) {
+        document.getElementById('historyList').innerHTML = '<div class="chart-empty">还没有记录，去「今日」点一下按钮吧</div>';
+      } else {
+        const target = state.settings.targetTime || '21:00';
+        document.getElementById('historyList').innerHTML = descKeys.map(k => {
+          const r = state.records[k];
+          const d = parseDateKey(k);
+          const diff = formatDiff(r.time, target);
+          return `
+            <div class="history-item" onclick="openEditModal('${k}')">
+              <div class="history-left">
+                <div class="history-date">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · ${WEEKDAYS[d.getDay()]}</div>
+                <div class="history-meta">${diff}${r.note ? ' · ' + escapeHtml(r.note) : ''}</div>
+              </div>
+              <div class="history-time">${r.time}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTrendChart() {
+      const container = document.getElementById('chartContainer');
+      const targetMins = timeToMinutes(state.settings.targetTime || '21:00');
+      document.getElementById('chartTargetLabel').textContent = `目标 ${state.settings.targetTime || '21:00'}`;
+
+      const points = [];
+      const now = new Date();
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const k = dateKeyFromDate(d);
+        if (state.records[k]) {
+          points.push({ idx: 13 - i, label: `${d.getMonth() + 1}/${d.getDate()}`, mins: timeToMinutes(state.records[k].time), time: state.records[k].time });
+        }
+      }
+
+      if (points.length === 0) {
+        container.innerHTML = '<div class="chart-empty">打卡后将自动绘制每日服药时间散点趋势</div>';
+        return;
+      }
+
+      const allVals = points.map(p => p.mins).concat([targetMins]);
+      const minV = Math.max(0, Math.floor((Math.min(...allVals) - 45) / 30) * 30);
+      const maxV = Math.min(1440, Math.ceil((Math.max(...allVals) + 45) / 30) * 30);
+      const span = Math.max(60, maxV - minV);
+
+      const W = 340, H = 140, padL = 42, padR = 12, padT = 14, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xOf = (idx) => padL + (idx / 13) * plotW;
+      const yOf = (m) => padT + ((maxV - m) / span) * plotH;
+
+      const targetY = yOf(targetMins);
+      const polyPoints = points.map(p => `${xOf(p.idx).toFixed(1)},${yOf(p.mins).toFixed(1)}`).join(' ');
+
+      const svg = `
+        <svg class="chart-wrap" viewBox="0 0 ${W} ${H}">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="currentColor" stroke-opacity="0.08" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="currentColor" stroke-opacity="0.12" />
+          <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="var(--accent)" stroke-dasharray="4 4" stroke-opacity="0.55" />
+          <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${minutesToHHMM(maxV)}</text>
+          <text x="${padL - 6}" y="${targetY + 3}" text-anchor="end" font-size="10" fill="var(--accent)">${state.settings.targetTime}</text>
+          <text x="${padL - 6}" y="${H - padB + 4}" text-anchor="end" font-size="10" fill="var(--text-muted)">${minutesToHHMM(minV)}</text>
+          ${points.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-opacity="0.65" points="${polyPoints}" />` : ''}
+          ${points.map(p => `
+            <circle cx="${xOf(p.idx).toFixed(1)}" cy="${yOf(p.mins).toFixed(1)}" r="4.2" fill="var(--accent)" stroke="var(--bg-card)" stroke-width="1.5">
+              <title>${p.label} ${p.time}</title>
+            </circle>
+          `).join('')}
+          <text x="${padL}" y="${H - 6}" font-size="10" fill="var(--text-muted)">14天前</text>
+          <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--text-muted)">今天</text>
+        </svg>
+      `;
+      container.innerHTML = svg;
+    }
+
+    function renderSettings() {
+      document.getElementById('setTargetTime').value = state.settings.targetTime || '21:00';
+      document.getElementById('setMedName').value = state.settings.medName || '';
+      document.getElementById('setPrivacyMode').checked = !!state.settings.privacyMode;
+      document.getElementById('setTrackStock').checked = !!state.settings.trackStock;
+      document.getElementById('setStockCount').value = state.settings.stockCount ?? 28;
+      document.getElementById('stockCountRow').style.display = state.settings.trackStock ? 'flex' : 'none';
+    }
+
+    function shiftMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderHistory();
+    }
+
+    function switchTab(tab) {
+      ['today', 'history', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'history') renderHistory();
+    }
+
+    // --- Export / Import Helpers ---
+    function downloadTextFile(filename, content, mime) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.shianBridge) {
+        window.webkit.messageHandlers.shianBridge.postMessage({
+          action: 'exportFile',
+          filename: filename,
+          content: content
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCSV() {
+      const target = state.settings.targetTime || '21:00';
+      const rows = [['日期', '星期', '服药时间', '目标时间', '准时情况', '备注']];
+      Object.keys(state.records).sort().reverse().forEach(k => {
+        const r = state.records[k];
+        const d = parseDateKey(k);
+        rows.push([
+          k,
+          WEEKDAYS[d.getDay()],
+          r.time,
+          target,
+          formatDiff(r.time, target),
+          (r.note || '').replace(/,/g, '，')
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+      downloadTextFile(`时安服药记录_${todayKey()}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('正在导出 CSV 表格');
+    }
+
+    function exportJSON() {
+      downloadTextFile(`时安备份_${todayKey()}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('正在导出 JSON 备份');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.records) {
+            showToast('备份文件格式不正确');
+            return;
+          }
+          state.settings = Object.assign({}, state.settings, parsed.settings || {});
+          state.records = Object.assign({}, state.records, parsed.records || {});
+          saveState();
+          renderAll();
+          showToast('备份数据已恢复');
+        } catch (err) {
+          showToast('解析备份文件失败');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportICS() {
+      const [h, m] = (state.settings.targetTime || '21:00').split(':');
+      const now = new Date();
+      const dtStart = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}T${pad2(h)}${pad2(m)}00`;
+      const endMins = Number(h) * 60 + Number(m) + 10;
+      const endH = pad2(Math.floor((endMins % 1440) / 60));
+      const endM = pad2(endMins % 60);
+      const dtEnd = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}T${endH}${endM}00`;
+      const title = state.settings.privacyMode ? '时安 · 每日准点打卡' : `时安 · ${state.settings.medName || '每日抗病毒药'}`;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ShiAn//Daily Reminder//CN',
+        'BEGIN:VEVENT',
+        `UID:shian-daily-${Date.now()}@shian.local`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        'RRULE:FREQ=DAILY',
+        `SUMMARY:${title}`,
+        'DESCRIPTION:完成后打开「时安」点一下按钮记录时间。',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      downloadTextFile('时安每日提醒.ics', ics, 'text/calendar;charset=utf-8;');
+      showToast('已生成日历提醒文件');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // --- Init ---
+    loadState();
+    renderAll();
+    setInterval(updateLiveClock, 10000);
+
+    // Register Service Worker for offline PWA on iPhone/HTTPS/localhost
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
