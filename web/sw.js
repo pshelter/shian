@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shian-pwa-v1';
+const CACHE_NAME = 'shian-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +10,10 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      // 绕过浏览器 HTTP 缓存，确保新版本装入的是最新文件
+      cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' })))
+    )
   );
   self.skipWaiting();
 });
