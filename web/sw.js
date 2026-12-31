@@ -1,11 +1,11 @@
-const CACHE_NAME = 'shian-pwa-v2';
+const CACHE_NAME = 'shian-pwa-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/apple-touch-icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/apple-touch-icon-180.png?v=3',
+  './icons/icon-192.png?v=3',
+  './icons/icon-512.png?v=3'
 ];
 
 self.addEventListener('install', (event) => {
